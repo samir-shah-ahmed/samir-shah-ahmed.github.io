@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Samir Ahmed">
+  <meta name="description" content="BoostSOS detects distress-keyword events on a Seeed Studio XIAO MG24 Sense and sends a 32-byte BLE alert. CSE 157, UC Merced, Fall 2026.">
+  <title>BoostSOS — Samir Shah Ahmed</title>
+  <link rel="stylesheet" href="../stylesheet.css?v=9">
+  <style>
+    body {
+      color: #222;
+      background: #fff;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px 80px;
+      box-sizing: border-box;
+      line-height: 1.6;
+    }
+    .nav { margin-bottom: 30px; font-size: 13px; }
+    .article-title { font-size: 24px; margin: 0 0 4px; }
+    .subtitle { color: #555; font-size: 14px; margin: 0 0 26px; }
+    h2 { font-size: 17px; font-weight: 700; margin: 34px 0 4px; }
+    .section-sub { color: #777; font-size: 13px; margin: 0 0 12px; }
+    p { margin: 0 0 13px; }
+    table.checks { border-collapse: collapse; margin: 10px 0 18px; font-size: 13px; width: 100%; }
+    table.checks td { padding: 5px 10px 5px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+    table.checks td.k { color: #555; width: 58%; }
+    table.checks td.v { font-family: "Courier New", Courier, monospace; font-size: 12px; text-align: right; }
+    .figure { margin: 14px 0 6px; }
+    .figure img { width: 100%; height: auto; display: block; }
+    .caption { color: #888; font-size: 12px; margin: 6px 0 18px; }
+    footer { margin-top: 46px; font-size: 12px; color: #999; }
+    @media (max-width: 600px) {
+      body { margin-top: 24px; padding: 0 16px 60px; }
+      table.checks td.k, table.checks td.v { display: block; width: auto; text-align: left; }
+      table.checks td.k { border-bottom: 0; padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Site navigation"><a href="../index.html">← Samir Ahmed</a></nav>
+
+  <main>
+    <h1 class="article-title">BoostSOS</h1>
+    <p class="subtitle">Emergency distress-keyword alerts on a Seeed Studio XIAO MG24 Sense. CSE 157, IoT and Signal Processing, UC Merced, Fall 2026.</p>
+
+    <p>Shaaz Saleem, Carter Sullivan, and I built BoostSOS to catch a small set of spoken distress keywords — help, SOS, mayday, and fire — and send a compact alert. I led MG24 capture, hardware integration, and evaluation. Carter leads noise reduction and signal preprocessing. Shaaz leads feature extraction and classifier development. The three of us share the system design.</p>
+
+    <h2>On the board</h2>
+    <p class="section-sub">C++/Arduino on the EFR32MG24, with BLE through ArduinoBLE.</p>
+    <p>The XIAO MG24 Sense firmware samples the analog MEMS microphone at 8 kHz. It estimates a noise floor, then flags events in real time with 40 ms energy windows, a noise-calibrated threshold, and hysteresis so a brief dip does not end the event. Raw captures and live energy stream over USB. A detected event also goes out as a 32-byte BLE alert packet.</p>
+
+    <h2>On the laptop</h2>
+    <p class="section-sub">Python, NumPy, SciPy, and PyTorch. The report and the IoT Day slides are LaTeX.</p>
+    <p>The host pipeline re-runs adaptive and hysteresis detectors on the captured audio and records the metrics. A character-level LSTM maps a garbled token such as a misspelled help or SOS back onto those four words. The model is scored on synthetic fragments, not on recorded audio. The dashed arrow below is the missing piece: a detected sound is not yet turned into a text token, so the LSTM is not connected to the microphone.</p>
+
+    <div class="figure">
+      <img src="../images/boostsos-pipeline.png" alt="BoostSOS pipeline from the MG24 analog microphone through 8 kHz capture, 40 ms energy windows, USB, a laptop detector, and LSTM word repair">
+    </div>
+    <p class="caption">Solid arrows are the capture and analysis that run today. The last arrow is dashed because audio-to-token integration is not built.</p>
+
+    <h2>What we measured</h2>
+    <table class="checks">
+      <tr><td class="k">BLE test alerts</td><td class="v">12 / 12 delivered</td></tr>
+      <tr><td class="k">Command-to-alert latency</td><td class="v">mean 34 ms (4–62 ms)</td></tr>
+      <tr><td class="k">Live acoustic burst</td><td class="v">4 USB events, 3 BLE alerts</td></tr>
+      <tr><td class="k">Event-to-background SNR</td><td class="v">33.3 dB on a real SOS</td></tr>
+      <tr><td class="k">Added-noise sweep</td><td class="v">reliable to about 20 dB SNR</td></tr>
+      <tr><td class="k">LSTM word repair</td><td class="v">91.25% vs 74.75% edit distance</td></tr>
+    </table>
+    <p>The 34 ms figure is command-to-alert time on the BLE test path, not the delay from the start of a sound. On the live burst, a fourth radio write was logged on USB as live mode ended, so the laptop received 3 of the 4 events. The 20 dB result is an added-noise sweep on a real SOS recording, not a live loud-room test. The LSTM number is accuracy on synthetic fragments, compared with nearest-lexicon edit distance on the same set.</p>
+
+    <p>
+      <a href="https://github.com/samir-shah-ahmed/BoostSOS">Code</a>
+      /
+      <a href="https://github.com/samir-shah-ahmed/BoostSOS/blob/main/report/boostsos_milestone2.pdf">Report</a>
+      /
+      <a href="https://github.com/samir-shah-ahmed/BoostSOS/blob/main/slides/boostsos_iot_day.pdf">Slides</a>
+    </p>
+  </main>
+
+  <footer>CSE 157 milestone prototype, UC Merced, Fall 2026. Team: Shaaz Saleem, Samir Ahmed, and Carter Sullivan.</footer>
+</body>
+</html>

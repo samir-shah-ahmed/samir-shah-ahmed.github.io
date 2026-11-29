@@ -150,6 +150,37 @@
       </article>
 
       <article class="card">
+        <div class="card-media"><div class="mark" aria-hidden="true">SOS</div></div>
+        <div class="card-body">
+          <span class="papertitle">BoostSOS</span>
+          <p class="card-meta">CSE 157, IoT and Signal Processing, UC Merced · with Shaaz Saleem and Carter Sullivan · Fall 2026</p>
+          <p class="card-links">
+            <a href="boostsos/">Write-up</a>
+            /
+            <a href="https://github.com/samir-shah-ahmed/BoostSOS">Code</a>
+            /
+            <a href="https://github.com/samir-shah-ahmed/BoostSOS/blob/main/report/boostsos_milestone2.pdf">Report</a>
+            /
+            <a href="https://github.com/samir-shah-ahmed/BoostSOS/blob/main/slides/boostsos_iot_day.pdf">Slides</a>
+          </p>
+          <div class="card-copy">
+            <p>
+              BoostSOS is an emergency distress-keyword alert system on a Seeed Studio XIAO MG24 Sense. Shaaz Saleem, Carter Sullivan, and I built it for CSE 157. I led MG24 capture, hardware integration, and evaluation. The firmware samples the analog MEMS microphone at 8 kHz, flags events with 40 ms energy windows, a noise-calibrated threshold, and hysteresis, streams samples over USB, and sends 32-byte BLE alert packets.
+            </p>
+            <p>
+              A Python pipeline on the laptop re-runs adaptive and hysteresis detectors. A PyTorch character-level LSTM repairs fragmented spellings of help, SOS, mayday, and fire. That repair is scored on synthetic text. The dashed step in the figure is still open: the board flags an event, and it does not yet turn that sound into a word.
+            </p>
+            <p>
+              BLE test alerts arrived 12/12. Command-to-alert latency averaged 34 ms (range 4–62 ms). A live acoustic burst produced 4 USB events and 3 BLE alerts. On a real SOS recording, event-to-background SNR was 33.3 dB, and detection stayed reliable down to about 20 dB SNR in an added-noise sweep. On synthetic fragments, LSTM word repair reached 91.25%, against 74.75% for edit distance.
+            </p>
+          </div>
+          <div class="figure">
+            <img src="images/boostsos-pipeline.png" alt="BoostSOS pipeline: MG24 microphone, 8 kHz capture, 40 ms energy windows, USB, a laptop detector, and LSTM word repair">
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
         <div class="card-media"><div class="mark" aria-hidden="true">EV</div></div>
         <div class="card-body">
           <span class="papertitle">Autonomous EVs on Campus</span>
