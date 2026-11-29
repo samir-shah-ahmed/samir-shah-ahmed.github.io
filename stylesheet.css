@@ -205,6 +205,10 @@ h2 {
   letter-spacing: 0.08em;
 }
 
+.card.text-only {
+  padding-left: 170px;
+}
+
 .card-body {
   flex: 1 1 auto;
   min-width: 0;
@@ -364,6 +368,10 @@ span.highlight {
     flex-direction: column;
     gap: 12px;
     padding: 20px 0 18px;
+  }
+
+  .card.text-only {
+    padding-left: 0;
   }
 
   .card-media,
