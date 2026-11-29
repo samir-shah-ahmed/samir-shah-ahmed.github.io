@@ -134,6 +134,12 @@ span.highlight {
   background-color: transparent;
 }
 
+.project-hero {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
 .colored-box {
     color: black;
     padding: 20px;
@@ -191,9 +197,7 @@ span.highlight {
   }
   
   .two {
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
+    display: none !important;
   }
   
   .one img, .two img, .two video {
@@ -208,5 +212,9 @@ span.highlight {
   
   .dumme-images-container img {
     width: 100% !important;
+  }
+
+  .project-hero-desktop {
+    display: none !important;
   }
 }
